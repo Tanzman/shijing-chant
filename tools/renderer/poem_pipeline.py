@@ -150,6 +150,7 @@ def main() -> None:
         destination = ROOT / "public/shows" / args.id
         destination.mkdir(parents=True, exist_ok=True)
         show = {
+            "id": args.id,
             "title": meta["title"],
             "book": "诗经",
             "section": poem.parent.name,

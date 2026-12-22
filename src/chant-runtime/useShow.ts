@@ -6,6 +6,7 @@ import { hasHan, lyricsToSyllables } from "@chimera/wasm/engine.ts";
 import { sungWords, type Melody, type SungWords } from "@chimera/show/words.ts";
 
 export interface ShowFile {
+  id?: string;
   title: string;
   book?: string;
   section?: string;

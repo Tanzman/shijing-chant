@@ -103,13 +103,9 @@ export function ChantShowPage(props: { id: string }) {
 
   const view = useStore((s) => s.view);
   const modelRef = useModel();
-  const showBook = loaded?.show.book ?? "诗经";
+  const showId = loaded?.show.id ?? props.id;
+  const showBook = loaded?.show.book ?? "";
   const showSection = loaded?.show.section ?? "";
-  const sectionLine = showSection
-    .split(/[·・]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join(" . ");
 
   useEffect(() => {
     const base = `${import.meta.env.BASE_URL}shows/${props.id}/`;
@@ -227,9 +223,9 @@ export function ChantShowPage(props: { id: string }) {
           : null;
       const headerLines = [
         "{",
-        `  "title": ${JSON.stringify(props.id)},`,
+        `  "title": ${JSON.stringify(showId)},`,
         `  "book": ${JSON.stringify(showBook)},`,
-        `  "section": ${JSON.stringify(sectionLine)},`,
+        `  "section": ${JSON.stringify(showSection)},`,
         `  "original": ${JSON.stringify(original)}`,
         "}",
       ];
@@ -368,7 +364,7 @@ export function ChantShowPage(props: { id: string }) {
       analyserSource?.disconnect();
       analyser?.disconnect();
     };
-  }, [loaded, modelRef, props.id, sectionLine, showBook, transport, view]);
+  }, [loaded, modelRef, props.id, showBook, showId, showSection, transport, view]);
 
   function startRecording() {
     const canvas = canvasRef.current;
