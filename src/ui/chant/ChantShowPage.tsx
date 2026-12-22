@@ -28,7 +28,7 @@ const SPECTRUM_HEIGHT = 256;
 const SPECTRUM_SOURCE_WIDTH = 480;
 const SPECTRUM_SOURCE_HEIGHT = 128;
 const READOUT_TOP = 1464;
-const READOUT_HEIGHT = 112;
+const READOUT_COLUMNS = [60, 360, 684, 1020];
 const FRAME_LINE_WIDTH = 4;
 const SPECTRUM_FFT_SIZE = 4096;
 const SPECTRUM_SMOOTHING = 0.6;
@@ -39,6 +39,21 @@ const HEADER_LINE_HEIGHT = 66;
 const HEADER_FIRST_BASELINE = 190;
 const CODE_TEXT_FONT = "monospace";
 const CODE_QUOTE_FONT = '"Cascadia Mono", monospace';
+
+function recordingFileName(id: string, title: string, now = new Date()): string {
+  const safePart = (value: string, fallback: string) =>
+    value.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").replace(/[. ]+$/g, "").trim() || fallback;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const stamp =
+    now.getFullYear() +
+    pad(now.getMonth() + 1) +
+    pad(now.getDate()) +
+    "-" +
+    pad(now.getHours()) +
+    pad(now.getMinutes()) +
+    pad(now.getSeconds());
+  return safePart(title, id) + "-" + safePart(id, "chant") + "-" + stamp + ".mp4";
+}
 
 function codeFontFor(character: string, size: number): string {
   return size + "px " + (character === '"' ? CODE_QUOTE_FONT : CODE_TEXT_FONT);
@@ -273,24 +288,15 @@ export function ChantShowPage(props: { id: string }) {
           color: V.white,
         },
       ];
-      ctx.strokeStyle = V.frame;
-      ctx.lineWidth = FRAME_LINE_WIDTH;
-      ctx.strokeRect(
-        SPECTRUM_X + FRAME_LINE_WIDTH / 2,
-        READOUT_TOP + FRAME_LINE_WIDTH / 2,
-        SPECTRUM_WIDTH - FRAME_LINE_WIDTH,
-        READOUT_HEIGHT - FRAME_LINE_WIDTH
-      );
-
-      const readoutWidth = SPECTRUM_WIDTH / readouts.length;
-      ctx.textAlign = "center";
       readouts.forEach((readout, index) => {
-        const center = SPECTRUM_X + (index + 0.5) * readoutWidth;
+        const last = index === readouts.length - 1;
+        const x = READOUT_COLUMNS[index];
+        ctx.textAlign = last ? "right" : "left";
         ctx.fillStyle = readout.color;
         ctx.font = "30px serif";
-        ctx.fillText(readout.label, center, READOUT_TOP + 39);
+        ctx.fillText(readout.label, x, READOUT_TOP + 39);
         ctx.font = "40px serif";
-        ctx.fillText(readout.value, center, READOUT_TOP + 91);
+        ctx.fillText(readout.value, x, READOUT_TOP + 91);
       });
 
       const formantLabels = [
@@ -300,16 +306,10 @@ export function ChantShowPage(props: { id: string }) {
         { text: "HZ", color: "#bbb" },
       ];
       ctx.font = "30px monospace";
-      ctx.textAlign = "left";
-      const formantWidths = formantLabels.map((item) => ctx.measureText(item.text).width);
-      const formantGap =
-        (SPECTRUM_WIDTH - formantWidths.reduce((sum, width) => sum + width, 0)) /
-        (formantLabels.length - 1);
-      let formantX = SPECTRUM_X;
       formantLabels.forEach((item, index) => {
+        ctx.textAlign = index === formantLabels.length - 1 ? "right" : "left";
         ctx.fillStyle = item.color;
-        ctx.fillText(item.text, formantX, SPECTRUM_Y - 24);
-        formantX += formantWidths[index] + formantGap;
+        ctx.fillText(item.text, READOUT_COLUMNS[index], SPECTRUM_Y - 24);
       });
 
       if (model && artic && spectrumCtx) {
@@ -394,7 +394,7 @@ export function ChantShowPage(props: { id: string }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${props.id}-${Date.now()}.mp4`;
+      a.download = recordingFileName(props.id, loaded?.show.title ?? props.id);
       a.click();
       URL.revokeObjectURL(url);
     };
