@@ -31,15 +31,11 @@ tools/renderer/configs/prosody.
   the configured rate (instead of 0.9), leaving more time for consonant release
   and the vowel. Apical vowels are the exception: they already follow a long
   noisy affricate/fricative, so 吃 keeps the shorter 0.9 factor (0.600 s).
-- For apical vowels ʅ and ɿ after an aspirated affricate (吃/赤/翅 etc.), the
-  planner's aspiration noise currently overlaps almost the whole vowel, leaving
-  only about 80 ms of voicing. Phrase-v2 releases aspiration just after vowel
-  onset so the burst stays audible but most of the syllable is the voiced apical
-  vowel. Other vowels and the isolated ma tones are unchanged.
-- The retroflex apical ʅ is tightened further in phrase-v2: tip target TtY
-  9.62→9.68 cm, curl 0.90→0.95, tongue body (2.05,7.24)→(1.90,7.10), jaw
-  0.55→0.45. This keeps 吃 closer to a held retroflex consonant and reduces
-  its schwa/e colour. The non-retroflex apical ɿ and other vowels are untouched.
+- 吃/ʅ deliberately retains the first phrase-v2 pronunciation: the official
+  planner's aspiration timing and original apical articulation targets are not
+  modified. Later experiments that shortened aspiration, held apical posture
+  through release, or tightened ʅ were rejected and removed. Only the shorter
+  0.9 final rate remains so 吃 does not inherit the longer polysyllabic ending.
 
 The lexicon already supplied surface sandhi for 你好 (ni2 hao3), 不对 (bu2 dui4)
 and 一个 (yi2 ge4). Phrase-level readings override these where the lexicon still

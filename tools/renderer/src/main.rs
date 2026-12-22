@@ -464,27 +464,6 @@ fn main() -> Result<(), Box<dyn Error>> {
             for g in plan_gestures.iter_mut() {
                 patch_mandarin_vowel(g);
             }
-            if matches!(config.prosody, prosody::Mode::PhraseV2) {
-                for gesture in plan_gestures.iter_mut() {
-                    prosody::tighten_retroflex_apical(gesture);
-                }
-            }
-            if matches!(config.prosody, prosody::Mode::PhraseV2) {
-                if let Some(vowel) = plan.segments.iter().find(|segment| {
-                    segment.kind == "vowel" && matches!(segment.ipa.as_str(), "ʅ" | "ɿ")
-                }) {
-                    // In an aspirated affricate the planner's noise gesture overlaps nearly the
-                    // whole apical vowel. Release aspiration just after voice onset so /tʂʰ/ is
-                    // still audible, but most of the syllable is the voiced apical vowel rather
-                    // than a long hiss followed by a tiny schwa-coloured tail.
-                    if let Some(aspiration) = plan_gestures
-                        .iter_mut()
-                        .find(|gesture| gesture.label_str() == "aspiration")
-                    {
-                        aspiration.t1 = aspiration.t1.min(vowel.t0 + 0.01);
-                    }
-                }
-            }
             gestures.extend(plan_gestures);
 
             match config.prosody {
