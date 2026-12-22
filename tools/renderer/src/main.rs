@@ -431,10 +431,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .ok_or_else(|| format!("Cannot parse {ch} ({py})"))?;
             let tone = py.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(5);
             let is_final = syllable_index + 1 == syllable_count;
+            let apical = matches!(syllable.nucleus.ipa.as_str(), "ʅ" | "ɿ");
             let effective_rate = match config.prosody {
                 prosody::Mode::Legacy => config.rate,
                 prosody::Mode::PhraseV2 => {
-                    config.rate * prosody::rate_factor(tone, is_final, syllable_count)
+                    config.rate * prosody::rate_factor(tone, is_final, syllable_count, apical)
                 }
             };
 

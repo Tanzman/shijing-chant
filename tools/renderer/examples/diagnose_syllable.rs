@@ -1,4 +1,6 @@
+use chimera::anatomy::human::ArticKey;
 use chimera::anatomy::human::BodyMix;
+use chimera::control::score::ControlKey;
 use chimera::phonetics::Intonation;
 use chimera::phonetics::mandarin::pinyin_syllable;
 use chimera::phonetics::planner::{PlanOptions, plan_utterance};
@@ -35,12 +37,35 @@ fn main() {
             );
         }
         for gesture in &plan.gestures {
+            let targets = if matches!(gesture.label_str(), "tʂ" | "ʅ" | "aspiration") {
+                let value = |key| {
+                    gesture
+                        .targets
+                        .get(ControlKey::Artic(key))
+                        .unwrap_or(f64::NAN)
+                };
+                format!(
+                    " tb=({:.2},{:.2}) tt=({:.2},{:.2},{:.2}) jaw={:.2} lips=({:.2},{:.2},{:.2})",
+                    value(ArticKey::TbX),
+                    value(ArticKey::TbY),
+                    value(ArticKey::TtX),
+                    value(ArticKey::TtY),
+                    value(ArticKey::TtCurl),
+                    value(ArticKey::Jaw),
+                    value(ArticKey::LipAp),
+                    value(ArticKey::LipProt),
+                    value(ArticKey::LipWidth),
+                )
+            } else {
+                String::new()
+            };
             println!(
-                "  gesture {:>7.3}..{:<7.3} strength {:>4.1} label '{}'",
+                "  gesture {:>7.3}..{:<7.3} strength {:>4.1} label '{}'{}",
                 gesture.t0,
                 gesture.t1,
                 gesture.strength,
-                gesture.label_str()
+                gesture.label_str(),
+                targets
             );
         }
         let open = plan_utterance(

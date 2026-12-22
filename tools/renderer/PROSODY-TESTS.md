@@ -29,8 +29,8 @@ tools/renderer/configs/prosody.
   gesture release cannot produce an audible rising tail.
 - In a polysyllabic phrase, the final non-neutral syllable is planned at 0.75 of
   the configured rate (instead of 0.9), leaving more time for consonant release
-  and the vowel. In the current connected set this lengthens 吃 from 0.600 s to
-  0.709 s without changing the preceding 好.
+  and the vowel. Apical vowels are the exception: they already follow a long
+  noisy affricate/fricative, so 吃 keeps the shorter 0.9 factor (0.600 s).
 - For apical vowels ʅ and ɿ after an aspirated affricate (吃/赤/翅 etc.), the
   planner's aspiration noise currently overlaps almost the whole vowel, leaving
   only about 80 ms of voicing. Phrase-v2 releases aspiration just after vowel

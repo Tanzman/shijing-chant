@@ -57,13 +57,21 @@ pub fn strength(tone: u32) -> f64 {
 }
 
 /// Multiplier applied to the configured speaking rate.
-pub fn rate_factor(tone: u32, is_final: bool, phrase_length: usize) -> f64 {
+pub fn rate_factor(tone: u32, is_final: bool, phrase_length: usize, apical: bool) -> f64 {
     if tone == 5 {
         1.25
     } else if is_final {
         // A phrase-final syllable inside a polysyllabic phrase needs enough room for the final
         // consonant release and vowel to finish. An isolated syllable is already long.
-        if phrase_length > 1 { 0.75 } else { 0.9 }
+        if apical {
+            // Apical vowels already follow a long noisy affricate or fricative. Additional
+            // phrase-final length makes 吃/诗/日 sound like a sustained vowel after the consonant.
+            0.9
+        } else if phrase_length > 1 {
+            0.75
+        } else {
+            0.9
+        }
     } else {
         1.0
     }
@@ -150,14 +158,15 @@ mod tests {
 
     #[test]
     fn neutral_is_shorter_and_weaker() {
-        assert!(rate_factor(5, true, 2) > rate_factor(1, true, 2));
+        assert!(rate_factor(5, true, 2, false) > rate_factor(1, true, 2, false));
         assert!(strength(5) < strength(1));
     }
 
     #[test]
     fn polysyllabic_final_gets_more_time_than_isolated_syllable() {
-        assert!(rate_factor(1, true, 2) < rate_factor(1, true, 1));
-        assert_eq!(rate_factor(1, false, 2), 1.0);
+        assert!(rate_factor(1, true, 2, false) < rate_factor(1, true, 1, false));
+        assert_eq!(rate_factor(1, false, 2, false), 1.0);
+        assert!(rate_factor(1, true, 2, true) > rate_factor(1, true, 2, false));
     }
 
     #[test]
