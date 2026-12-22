@@ -1,5 +1,7 @@
 node_modules/
 dist/
 workspace/
+shijing_out/*
+!shijing_out/README.md
 *.log
 .DS_Store

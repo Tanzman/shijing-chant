@@ -20,6 +20,12 @@ Open:
 Each poem is a directory under public/shows/ and is selected by the case-sensitive
 chant query parameter.
 
+Source poems and rendered masters are kept alongside the web project:
+
+- shijing_poem/ contains the 305 source poems and categorized index.md.
+- shijing_out/<WebId>/ contains every render version for that poem; large generated
+  audio and telemetry files are ignored by Git.
+
 ## Checks
 
     bun run typecheck
