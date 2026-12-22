@@ -3,5 +3,6 @@ dist/
 workspace/
 shijing_out/*
 !shijing_out/README.md
+tools/renderer/target/
 *.log
 .DS_Store

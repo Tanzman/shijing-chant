@@ -18,9 +18,10 @@ The applicable Mandarin, performance, evaluation and general development Skills
 now live under this project's skills directory. The TANZMAN Studio Skills moved to
 ../tanzman_studio/skills.
 
-The Rust examples and Mandarin experiments are preserved under tools/mandarin.
-Their source is retained, but they still need to be repackaged as an independent
-renderer before all commands in the copied Skills become runnable from this project.
+The historical Rust examples and Mandarin experiments are preserved under
+tools/mandarin. General poem rendering now goes through tools/renderer with a
+per-poem JSON config; commands in a few copied Skills may still describe the old
+Guanju-only examples and should be read alongside tools/renderer/README.md.
 
 The complete pre-split working tree, including every original Skill document, is
 backed up at D:/AI_projects/_originals/chimera-mixed-20261222.

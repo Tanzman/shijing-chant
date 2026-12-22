@@ -26,6 +26,10 @@ Source poems and rendered masters are kept alongside the web project:
 - shijing_out/<WebId>/ contains every render version for that poem; large generated
   audio and telemetry files are ignored by Git.
 
+The reusable chant renderer lives in tools/renderer. Its per-poem configs live in
+tools/renderer/configs; see tools/renderer/README.md for the check, render and
+translation commands.
+
 ## Checks
 
     bun run typecheck

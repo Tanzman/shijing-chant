@@ -1,0 +1,35 @@
+{
+  "id": "GeTan",
+  "source": "shijing_poem/国风·周南/002-葛覃.md",
+  "rate": 0.45,
+  "tail": 0.25,
+  "phrases": [
+    { "text": "葛之覃兮", "pause": 0.16 },
+    { "text": "施于中谷", "pause": 0.16 },
+    { "text": "维叶萋萋", "pause": 0.48 },
+    { "text": "黄鸟于飞", "pause": 0.16 },
+    { "text": "集于灌木", "pause": 0.16 },
+    { "text": "其鸣喈喈", "pause": 0.78 },
+
+    { "text": "葛之覃兮", "pause": 0.16 },
+    { "text": "施于中谷", "pause": 0.16 },
+    { "text": "维叶莫莫", "pause": 0.48 },
+    { "text": "是刈是濩", "pause": 0.16 },
+    { "text": "为絺为綌", "pause": 0.16 },
+    { "text": "服之无斁", "pause": 0.78 },
+
+    { "text": "言告师氏", "pause": 0.16 },
+    { "text": "言告言归", "pause": 0.48 },
+    { "text": "薄污我私", "pause": 0.16 },
+    { "text": "薄浣我衣", "pause": 0.48 },
+    { "text": "害浣害否", "pause": 0.48 },
+    { "text": "归宁父母", "pause": 0.78 }
+  ],
+  "reading_overrides": {
+    "施": "yi4",
+    "为": "wei2",
+    "薄": "bo2",
+    "污": "wu4",
+    "害": "he2"
+  }
+}
