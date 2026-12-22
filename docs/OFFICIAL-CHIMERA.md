@@ -9,7 +9,7 @@ The custom project imports official source only through:
     @chimera/* -> ../chimera-official/src/*
 
 Do not edit files under chimera-official to implement chant features. Put recording
-extensions and page-specific behavior under shijing-chant/src/bridge and src/ui/chant.
+extensions and page-specific behavior under shijing-chant/src/chant-runtime and src/ui/chant.
 
 The ignored file chimera-official/src/wasm/chimera.wasm is produced from the official
 Rust workspace with bun run engine:wasm in this project.

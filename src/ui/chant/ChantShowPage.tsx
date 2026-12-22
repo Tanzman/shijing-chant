@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useShow } from "../../bridge/useShow.ts";
+import { useShow } from "../../chant-runtime/useShow.ts";
 import { type ViewFlags } from "@chimera/ui/render/anatomy.ts";
 import { ChantRenderer } from "./ChantRenderer.ts";
 import { Glow } from "@chimera/ui/render/vector.ts";

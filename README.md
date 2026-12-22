@@ -33,6 +33,9 @@ The production build contains chant.html and the selected Show assets.
 The UI reuses CHIMERA analysis, anatomy rendering and WASM interfaces through the
 @chimera Vite alias. It does not modify the official checkout.
 
+Show loading and the recording-capable audio transport live in src/chant-runtime.
+That name is deliberately separate from any MediaPipe or TANZMAN integration.
+
 Both projects keep their generated node_modules outside Git. Vite dedupes React,
 React DOM, Zustand and Three so modules imported across the @chimera boundary use one
 runtime instance.
