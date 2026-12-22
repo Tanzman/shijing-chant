@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>普通话吟诵韵律 A/B 测试</title>
+    <style>
+      body { max-width: 920px; margin: 32px auto; padding: 0 20px; background: #111; color: #eee; font-family: system-ui, sans-serif; }
+      h1 { font-size: 26px; }
+      section { margin: 28px 0; padding: 18px; border: 1px solid #444; border-radius: 8px; }
+      h2 { margin-top: 0; font-size: 20px; }
+      article { margin: 16px 0; }
+      audio { width: 100%; }
+      code { color: #ffbe55; }
+      p { line-height: 1.65; color: #bbb; }
+    </style>
+  </head>
+  <body>
+    <h1>普通话吟诵：短句级规则韵律 A/B</h1>
+    <p>两只播放器使用完全相同的字、音色、语速、停顿与元音手势。Legacy 是当前线上策略；phrase-v2 是候选新规则。</p>
+
+    <section>
+      <h2>1. 单字四声：妈／麻／马／骂</h2>
+      <article><strong>Legacy</strong><audio controls src="/prosody-tests/audio/tones_ma_legacy.wav"></audio></article>
+      <article><strong>phrase-v2</strong><audio controls src="/prosody-tests/audio/tones_ma_v2.wav"></audio></article>
+    </section>
+
+    <section>
+      <h2>2. 连读与变调</h2>
+      <p>妈妈 / 你好 / 好吃 / 不对 / 一个</p>
+      <article><strong>Legacy</strong><audio controls src="/prosody-tests/audio/connected_legacy.wav"></audio></article>
+      <article><strong>phrase-v2</strong><audio controls src="/prosody-tests/audio/connected_v2.wav"></audio></article>
+    </section>
+
+    <section>
+      <h2>本版候选规则</h2>
+      <p>一声高平缓降；二声从中低升向高；三声在句中保持低平，句末才作有节制的回升；四声高降；轻声缩短、降低并减弱。整个短句缓慢下倾，声调覆盖浊音段。</p>
+      <p>试听重点：四声是否能分辨、三声是否不再一律上扬、轻声是否依附前字、连读是否存在突兀跳调。</p>
+    </section>
+  </body>
+</html>

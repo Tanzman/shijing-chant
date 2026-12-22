@@ -1,0 +1,14 @@
+{
+  "id": "ProsodyConnectedV2",
+  "rate": 0.45,
+  "tail": 0.25,
+  "prosody": "phrase-v2",
+  "phrases": [
+    { "text": "妈妈", "pause": 0.9, "readings": ["ma1", "ma5"] },
+    { "text": "你好", "pause": 0.9 },
+    { "text": "好吃", "pause": 0.9 },
+    { "text": "不对", "pause": 0.9 },
+    { "text": "一个", "pause": 0.9, "readings": ["yi2", "ge5"] }
+  ],
+  "reading_overrides": {}
+}

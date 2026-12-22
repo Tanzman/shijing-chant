@@ -41,3 +41,6 @@ into public/shows/<WebId>/ under the canonical Show filenames.
 The current patch set and 110 Hz male chant baseline are inherited from the
 validated Guanju renderer. Listen to each poem before publication; do not assume
 an override or vowel patch is right merely because the renderer accepts it.
+
+An opt-in phrase-v2 prosody experiment is documented in PROSODY-TESTS.md. Omitting
+the prosody field keeps the legacy behavior used by existing published poems.

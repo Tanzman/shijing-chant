@@ -261,6 +261,8 @@ impl TeleRecorder {
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
+mod prosody;
+
 fn default_rate() -> f64 { 0.45 }
 fn default_tail() -> f64 { 0.25 }
 
@@ -268,6 +270,8 @@ fn default_tail() -> f64 { 0.25 }
 struct PhraseConfig {
     text: String,
     pause: f64,
+    #[serde(default)]
+    readings: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -280,6 +284,8 @@ struct RenderConfig {
     phrases: Vec<PhraseConfig>,
     #[serde(default)]
     reading_overrides: BTreeMap<String, String>,
+    #[serde(default)]
+    prosody: prosody::Mode,
 }
 
 struct Args {
@@ -349,16 +355,29 @@ fn main() -> Result<(), Box<dyn Error>> {
             )
             .into());
         }
+        if let Some(explicit) = &phrase.readings {
+            if explicit.len() != characters.len() {
+                return Err(format!(
+                    "phrase {} provides {} readings for {} characters: {}",
+                    index + 1,
+                    explicit.len(),
+                    characters.len(),
+                    phrase.text
+                )
+                .into());
+            }
+        }
         let mut readings = Vec::with_capacity(characters.len());
         let mut shown = Vec::with_capacity(characters.len());
         for (position, character) in characters.iter().enumerate() {
             let key = character.to_string();
-            let reading = config
-                .reading_overrides
-                .get(&key)
-                .cloned()
-                .unwrap_or_else(|| automatic[position].clone());
-            let source = if config.reading_overrides.contains_key(&key) { "override" } else { "lexicon" };
+            let (reading, source) = if let Some(explicit) = &phrase.readings {
+                (explicit[position].clone(), "phrase")
+            } else if let Some(override_reading) = config.reading_overrides.get(&key) {
+                (override_reading.clone(), "override")
+            } else {
+                (automatic[position].clone(), "lexicon")
+            };
             shown.push(format!("{character}:{reading}[{source}]"));
             readings.push(reading);
         }
@@ -387,7 +406,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut t0 = 0.0;
 
     for (phrase, readings) in config.phrases.iter().zip(configured_readings.iter()) {
-        for (ch, py) in phrase.text.chars().zip(readings.iter()) {
+        let syllable_count = readings.len();
+        for (syllable_index, (ch, py)) in phrase.text.chars().zip(readings.iter()).enumerate() {
             let spelling = ch.to_string();
             let syllable = pinyin_syllable(py, &spelling)
                 .ok_or_else(|| format!("Cannot parse {ch} ({py})"))?;
@@ -396,6 +416,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .last()
                 .and_then(|c| c.to_digit(10))
                 .unwrap_or(5);
+            let is_final = syllable_index + 1 == syllable_count;
+            let effective_rate = match config.prosody {
+                prosody::Mode::Legacy => config.rate,
+                prosody::Mode::PhraseV2 => config.rate * prosody::rate_factor(tone, is_final),
+            };
 
             let mut segments = Vec::new();
             segments.extend(syllable.onset);
@@ -408,7 +433,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     body: BodyMix::MALE,
                     t0,
                     f0: Some(BASE_F0),
-                    rate: Some(config.rate),
+                    rate: Some(effective_rate),
                     intonation: Some(Intonation::Flat),
                     accent: Some(0.0),
                     ..Default::default()
@@ -425,13 +450,51 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
             gestures.extend(plan_gestures);
 
-            let vowels: Vec<_> = plan
-                .segments
-                .iter()
-                .filter(|s| s.kind == "vowel")
-                .collect();
-            if let (Some(first), Some(last)) = (vowels.first(), vowels.last()) {
-                add_tone(&mut gestures, first.t0, last.t1, tone);
+            match config.prosody {
+                prosody::Mode::Legacy => {
+                    let vowels: Vec<_> = plan
+                        .segments
+                        .iter()
+                        .filter(|s| s.kind == "vowel")
+                        .collect();
+                    if let (Some(first), Some(last)) = (vowels.first(), vowels.last()) {
+                        add_tone(&mut gestures, first.t0, last.t1, tone);
+                    }
+                }
+                prosody::Mode::PhraseV2 => {
+                    if let Some((vowel_index, first_vowel)) = plan
+                        .segments
+                        .iter()
+                        .enumerate()
+                        .find(|(_, segment)| segment.kind == "vowel")
+                    {
+                        let mut voiced_end = first_vowel.t1;
+                        for segment in plan.segments.iter().skip(vowel_index + 1) {
+                            if matches!(
+                                segment.kind.as_str(),
+                                "vowel" | "nasal" | "approximant" | "lateral" | "trill" | "tap"
+                            ) {
+                                voiced_end = segment.t1;
+                            } else {
+                                break;
+                            }
+                        }
+                        let progress = if syllable_count <= 1 {
+                            1.0
+                        } else {
+                            syllable_index as f64 / (syllable_count - 1) as f64
+                        };
+                        prosody::add_tone(
+                            &mut gestures,
+                            first_vowel.t0,
+                            voiced_end,
+                            tone,
+                            is_final,
+                            progress,
+                            BASE_F0,
+                        );
+                    }
+                }
             }
 
             let note_duration = plan.end - t0;

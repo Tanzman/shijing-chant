@@ -1,0 +1,13 @@
+{
+  "id": "ProsodyTonesLegacy",
+  "rate": 0.45,
+  "tail": 0.25,
+  "prosody": "legacy",
+  "phrases": [
+    { "text": "妈", "pause": 0.8 },
+    { "text": "麻", "pause": 0.8 },
+    { "text": "马", "pause": 0.8 },
+    { "text": "骂", "pause": 0.8 }
+  ],
+  "reading_overrides": {}
+}

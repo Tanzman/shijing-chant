@@ -4,5 +4,6 @@ workspace/
 shijing_out/*
 !shijing_out/README.md
 tools/renderer/target/
+public/prosody-tests/audio/*.wav
 *.log
 .DS_Store

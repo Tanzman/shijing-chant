@@ -1,0 +1,13 @@
+{
+  "id": "ProsodyTonesV2",
+  "rate": 0.45,
+  "tail": 0.25,
+  "prosody": "phrase-v2",
+  "phrases": [
+    { "text": "妈", "pause": 0.8 },
+    { "text": "麻", "pause": 0.8 },
+    { "text": "马", "pause": 0.8 },
+    { "text": "骂", "pause": 0.8 }
+  ],
+  "reading_overrides": {}
+}
