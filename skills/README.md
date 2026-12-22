@@ -14,6 +14,7 @@ Included:
 - chimera-performance-pipeline
 - chimera-safe-code-editing
 - chimera-show-creator
+- chimera-shijing-chant-pipeline
 - chimera-voice-evaluation
 
 TANZMAN Studio Skills belong to ../tanzman_studio/skills.

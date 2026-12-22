@@ -7,6 +7,10 @@ modifying official source.
 
 Run from the shijing-chant project root.
 
+For a complete next-poem run, use poem_pipeline.py with the frozen profile described
+in skills/chimera-shijing-chant-pipeline/SKILL.md. The individual commands below
+remain useful when diagnosing a config or pronunciation issue.
+
 ## Check readings first
 
     cargo run --release --manifest-path tools/renderer/Cargo.toml -- --config tools/renderer/configs/GeTan.json --check

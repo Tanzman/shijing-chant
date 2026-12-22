@@ -30,6 +30,11 @@ The reusable chant renderer lives in tools/renderer. Its per-poem configs live i
 tools/renderer/configs; see tools/renderer/README.md for the check, render and
 translation commands.
 
+For autonomous production of the next poem, follow
+skills/chimera-shijing-chant-pipeline/SKILL.md. The orchestration command is
+tools/renderer/poem_pipeline.py; the approved voice profile and publication ledger
+are frozen in tools/renderer/catalog.json.
+
 ## Checks
 
     bun run typecheck

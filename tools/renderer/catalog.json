@@ -1,0 +1,20 @@
+{
+  "voice_profile": "shijing-chant-v1",
+  "next_number": "003",
+  "published": [
+    {
+      "number": "001",
+      "id": "Guanju",
+      "title": "关雎",
+      "source": "shijing_out/Guanju/Guanju_test01.wav",
+      "version": 1
+    },
+    {
+      "number": "002",
+      "id": "GeTan",
+      "title": "葛覃",
+      "source": "shijing_out/GeTan/GeTan_test02.wav",
+      "version": 2
+    }
+  ]
+}

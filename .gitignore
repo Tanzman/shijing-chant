@@ -4,6 +4,7 @@ workspace/
 shijing_out/*
 !shijing_out/README.md
 tools/renderer/target/
+__pycache__/
 public/prosody-tests/audio/*.wav
 *.log
 .DS_Store
