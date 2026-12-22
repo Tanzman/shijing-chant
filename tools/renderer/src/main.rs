@@ -465,6 +465,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 patch_mandarin_vowel(g);
             }
             if matches!(config.prosody, prosody::Mode::PhraseV2) {
+                for gesture in plan_gestures.iter_mut() {
+                    prosody::tighten_retroflex_apical(gesture);
+                }
+            }
+            if matches!(config.prosody, prosody::Mode::PhraseV2) {
                 if let Some(vowel) = plan.segments.iter().find(|segment| {
                     segment.kind == "vowel" && matches!(segment.ipa.as_str(), "ʅ" | "ɿ")
                 }) {

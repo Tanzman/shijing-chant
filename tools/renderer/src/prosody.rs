@@ -1,3 +1,4 @@
+use chimera::anatomy::human::ArticKey;
 use chimera::control::score::{ControlKey, Gesture, Targets};
 use serde::Deserialize;
 
@@ -81,6 +82,26 @@ pub fn rate_factor(tone: u32, is_final: bool, phrase_length: usize, apical: bool
 /// gesture's release does not pull F0 back toward the base pitch and sound like a rising tail.
 pub fn release_hold(tone: u32, is_final: bool) -> f64 {
     if is_final && tone == 4 { 0.07 } else { 0.0 }
+}
+
+/// Chant-specific tightening for the retroflex apical vowel ʅ (吃/诗/日...).
+/// The official vowel keeps a 0.11 cm tip opening; here the tip stays closer to the preceding
+/// affricate/fricative constriction, the tongue body is slightly backer and the jaw less open.
+pub fn tighten_retroflex_apical(gesture: &mut Gesture) -> bool {
+    if gesture.label_str() != "ʅ" {
+        return false;
+    }
+    for (key, value) in [
+        (ArticKey::TtX, 5.45),
+        (ArticKey::TtY, 9.68),
+        (ArticKey::TtCurl, 0.95),
+        (ArticKey::TbX, 1.90),
+        (ArticKey::TbY, 7.10),
+        (ArticKey::Jaw, 0.45),
+    ] {
+        gesture.targets.set(ControlKey::Artic(key), value);
+    }
+    true
 }
 
 pub fn add_tone(
@@ -174,5 +195,21 @@ mod tests {
         assert_eq!(release_hold(4, true), 0.07);
         assert_eq!(release_hold(4, false), 0.0);
         assert_eq!(release_hold(1, true), 0.0);
+    }
+
+    #[test]
+    fn apical_tightening_only_touches_retroflex_vowel() {
+        let mut vowel = Gesture::new(0.0, 0.1, 0.01, 0.01, 1.0, Targets::default()).label("ʅ");
+        assert!(tighten_retroflex_apical(&mut vowel));
+        assert_eq!(
+            vowel.targets.get(ControlKey::Artic(ArticKey::TtY)),
+            Some(9.68)
+        );
+        assert_eq!(
+            vowel.targets.get(ControlKey::Artic(ArticKey::Jaw)),
+            Some(0.45)
+        );
+        let mut other = Gesture::new(0.0, 0.1, 0.01, 0.01, 1.0, Targets::default()).label("a");
+        assert!(!tighten_retroflex_apical(&mut other));
     }
 }

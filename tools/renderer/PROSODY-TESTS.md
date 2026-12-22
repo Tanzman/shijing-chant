@@ -36,6 +36,10 @@ tools/renderer/configs/prosody.
   only about 80 ms of voicing. Phrase-v2 releases aspiration just after vowel
   onset so the burst stays audible but most of the syllable is the voiced apical
   vowel. Other vowels and the isolated ma tones are unchanged.
+- The retroflex apical ʅ is tightened further in phrase-v2: tip target TtY
+  9.62→9.68 cm, curl 0.90→0.95, tongue body (2.05,7.24)→(1.90,7.10), jaw
+  0.55→0.45. This keeps 吃 closer to a held retroflex consonant and reduces
+  its schwa/e colour. The non-retroflex apical ɿ and other vowels are untouched.
 
 The lexicon already supplied surface sandhi for 你好 (ni2 hao3), 不对 (bu2 dui4)
 and 一个 (yi2 ge4). Phrase-level readings override these where the lexicon still
