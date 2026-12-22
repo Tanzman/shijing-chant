@@ -419,7 +419,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             let is_final = syllable_index + 1 == syllable_count;
             let effective_rate = match config.prosody {
                 prosody::Mode::Legacy => config.rate,
-                prosody::Mode::PhraseV2 => config.rate * prosody::rate_factor(tone, is_final),
+                prosody::Mode::PhraseV2 => {
+                    config.rate * prosody::rate_factor(tone, is_final, syllable_count)
+                }
             };
 
             let mut segments = Vec::new();

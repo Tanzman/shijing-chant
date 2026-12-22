@@ -27,6 +27,10 @@ tools/renderer/configs/prosody.
 - F0 spans the vowel and following voiced coda rather than the vowel alone.
 - A phrase-final fourth tone holds its low target 70 ms beyond phonation so the
   gesture release cannot produce an audible rising tail.
+- In a polysyllabic phrase, the final non-neutral syllable is planned at 0.75 of
+  the configured rate (instead of 0.9), leaving more time for consonant release
+  and the vowel. In the current connected set this lengthens 吃 from 0.600 s to
+  0.709 s without changing the preceding 好.
 
 The lexicon already supplied surface sandhi for 你好 (ni2 hao3), 不对 (bu2 dui4)
 and 一个 (yi2 ge4). Phrase-level readings override these where the lexicon still
