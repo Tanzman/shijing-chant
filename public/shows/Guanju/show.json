@@ -1,0 +1,15 @@
+{
+  "title": "关雎",
+  "book": "诗经",
+  "section": "国风·周南",
+  "audio": "mix.wav",
+  "bpm": 60,
+  "downbeat": 0,
+  "voices": [
+    {
+      "name": "关雎",
+      "tele": "voice.tele",
+      "melody": "melody.json"
+    }
+  ]
+}

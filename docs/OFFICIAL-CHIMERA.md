@@ -1,0 +1,15 @@
+# Official CHIMERA dependency
+
+The clean reference checkout is ../chimera-official. It was exported from CHIMERA
+baseline commit 6d836d4 (Initial working baseline) before the mixed working directory
+was split.
+
+The custom project imports official source only through:
+
+    @chimera/* -> ../chimera-official/src/*
+
+Do not edit files under chimera-official to implement chant features. Put recording
+extensions and page-specific behavior under shijing-chant/src/bridge and src/ui/chant.
+
+The ignored file chimera-official/src/wasm/chimera.wasm is produced from the official
+Rust workspace with bun run engine:wasm in this project.

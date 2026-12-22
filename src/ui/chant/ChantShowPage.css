@@ -1,0 +1,71 @@
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #000;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+}
+
+.chant-page {
+  width: min(100vw, 56.25vh);
+  height: min(100vh, 177.78vw);
+  aspect-ratio: 9 / 16;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  position: relative;
+}
+
+.chant-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Preview-only stage outline; never part of the canvas recorded to video. */
+.chant-preview-frame {
+  position: absolute;
+  left: 5.5555556%;
+  top: 25%;
+  width: 88.8888889%;
+  aspect-ratio: 1;
+  border: 2px solid #ff44aa;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chant-debug {
+  position: fixed;
+  left: calc(50% + min(50vw, 28.125vh) + 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+}
+
+.chant-debug button {
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  border: 1px solid #555;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+
+.chant-debug button.recording {
+  border-color: #f44;
+  color: #f44;
+}
+
+.chant-error {
+  color: #f66;
+  padding: 40px;
+}
