@@ -4,6 +4,10 @@ Independent web preview and video recording project for the Shijing chanting cat
 Official CHIMERA source is read-only input; this project owns its pages, recordings,
 Show packages and publishing configuration.
 
+Current milestone: first usable release (shijing-chant-v1). The frozen phrase-level
+voice profile has published Guanju and GeTan, with automated production ready for the
+remaining 303 poems.
+
 ## Run
 
 The sibling checkout must be at ../chimera-vocal-synth-main. Set CHIMERA_OFFICIAL to use

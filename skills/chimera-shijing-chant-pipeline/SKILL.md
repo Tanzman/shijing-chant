@@ -38,6 +38,21 @@ Run from D:/AI_projects/shijing-chant.
 - Publication ledger: tools/renderer/catalog.json.
 - Official CHIMERA checkout: ../chimera-vocal-synth-main. Never modify it for chant work.
 
+## Show JSON contract
+
+Each published public/shows/<Id>/show.json is the source of header metadata. The web ID in
+the URL selects the folder, while the JSON supplies:
+
+- id: Chinese poem label displayed in the header;
+- title: Chinese title used by display/download helpers;
+- book: book label, displayed verbatim;
+- section: section label, displayed verbatim (for example 国风·周南);
+- original: opening timed text; playback hands the value to translation.json afterward.
+
+The canvas renders six JSON lines: opening brace, id, book, section, original, closing
+brace. Do not derive or rewrite section punctuation in the page. The pipeline writes id
+and original automatically when publishing.
+
 ## Procedure
 
 1. Resolve the target poem.
