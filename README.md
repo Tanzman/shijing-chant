@@ -6,11 +6,11 @@ Show packages and publishing configuration.
 
 ## Run
 
-The sibling checkout must be at ../chimera-official. Set CHIMERA_OFFICIAL to use
+The sibling checkout must be at ../chimera-vocal-synth-main. Set CHIMERA_OFFICIAL to use
 another official source directory.
 
     bun install
-    bun install --cwd ../chimera-official --frozen-lockfile
+    bun install --cwd ../chimera-vocal-synth-main --frozen-lockfile
     bun run dev
 
 Open:

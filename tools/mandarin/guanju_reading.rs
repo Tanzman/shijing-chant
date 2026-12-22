@@ -1,0 +1,344 @@
+use chimera::anatomy::human::{BodyMix, BODY_MALE, N_ARTIC};
+use chimera::control::score::{ControlKey, Gesture, Targets};
+use chimera::phonetics::Intonation;
+use chimera::phonetics::mandarin::{pinyin_syllable, MandarinLexicon};
+use chimera::phonetics::planner::{plan_utterance, PlanOptions};
+use chimera::voice::human_voice::{HumanVoice, SourcePatch, VoiceTelemetry, SCOPE_POINTS};
+use flate2::read::GzDecoder;
+use std::error::Error;
+use std::fs::{self, File};
+use std::io::{Read, Write};
+use std::path::Path;
+
+const FS: f64 = 48_000.0;
+const BASE_F0: f64 = 110.0;
+
+fn pitch_hz(semitones: f64) -> f64 {
+    BASE_F0 * 2.0_f64.powf(semitones / 12.0)
+}
+
+fn add_pitch(
+    gestures: &mut Vec<Gesture>,
+    start: f64,
+    end: f64,
+    semitones: f64,
+    strength: f64,
+) {
+    if end - start < 0.025 {
+        return;
+    }
+
+    gestures.push(
+        Gesture::new(
+            start,
+            end,
+            0.015,
+            0.035,
+            strength,
+            Targets::default().with(ControlKey::F0, pitch_hz(semitones)),
+        )
+        .label("mandarin-tone"),
+    );
+}
+
+fn add_tone(gestures: &mut Vec<Gesture>, start: f64, end: f64, tone: u32) {
+    let middle = start + (end - start) * 0.55;
+
+    match tone {
+        // First tone: high and steady.
+        1 => add_pitch(gestures, start, end, 1.5, 30.0),
+
+        // Second tone: rise from mid-low to high.
+        2 => {
+            add_pitch(gestures, start, middle, -1.5, 30.0);
+            add_pitch(gestures, middle, end, 2.0, 30.0);
+        }
+
+        // Third tone: low dip, then a restrained rise.
+        3 => {
+            add_pitch(gestures, start, middle, -3.0, 30.0);
+            add_pitch(gestures, middle, end, 0.5, 30.0);
+        }
+
+        // Fourth tone: clear but not exaggerated fall.
+        4 => {
+            add_pitch(gestures, start, middle, 2.0, 30.0);
+            add_pitch(gestures, middle, end, -2.5, 30.0);
+        }
+
+        // Neutral tone: close to the base pitch, with less force.
+        _ => add_pitch(gestures, start, end, -0.3, 10.0),
+    }
+}
+
+fn write_wav(path: &Path, samples: &[f32]) -> Result<(), Box<dyn Error>> {
+    let mut file = File::create(path)?;
+    let data_len = (samples.len() * 2) as u32;
+
+    file.write_all(b"RIFF")?;
+    file.write_all(&(36 + data_len).to_le_bytes())?;
+    file.write_all(b"WAVEfmt ")?;
+    file.write_all(&16u32.to_le_bytes())?;
+    file.write_all(&1u16.to_le_bytes())?;
+    file.write_all(&1u16.to_le_bytes())?;
+    file.write_all(&(FS as u32).to_le_bytes())?;
+    file.write_all(&((FS as u32) * 2).to_le_bytes())?;
+    file.write_all(&2u16.to_le_bytes())?;
+    file.write_all(&16u16.to_le_bytes())?;
+    file.write_all(b"data")?;
+    file.write_all(&data_len.to_le_bytes())?;
+
+    for &sample in samples {
+        let value = (sample.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+        file.write_all(&value.to_le_bytes())?;
+    }
+    Ok(())
+}
+
+
+const TELE_HOP: usize = 768;
+const TELE_SCOPE: usize = 32;
+const TELE_VERSION: u32 = 1;
+
+struct TeleRecorder {
+    t: VoiceTelemetry,
+    data: Vec<f32>,
+    frames: u32,
+    n_ph: usize,
+    n_or: usize,
+}
+
+impl TeleRecorder {
+    fn new(v: &mut HumanVoice) -> Self {
+        let mut r = Self {
+            t: VoiceTelemetry::default(),
+            data: Vec::new(),
+            frames: 0,
+            n_ph: 0,
+            n_or: 0,
+        };
+        v.telemetry(&mut r.t);
+        r.n_ph = r.t.ph_areas.len();
+        r.n_or = r.t.or_areas.len();
+        r.push_current();
+        r
+    }
+
+    fn frame_len(&self) -> usize {
+        11 + N_ARTIC + 3 * (self.n_ph + self.n_or) + 2 * TELE_SCOPE
+    }
+
+    fn snap(&mut self, v: &mut HumanVoice) -> Result<(), Box<dyn Error>> {
+        v.telemetry(&mut self.t);
+        if self.t.ph_areas.len() != self.n_ph || self.t.or_areas.len() != self.n_or {
+            return Err("the airway section count changed during rendering".into());
+        }
+        self.push_current();
+        Ok(())
+    }
+
+    fn push_current(&mut self) {
+        let t = &self.t;
+        let d = &mut self.data;
+
+        d.extend(
+            [
+                t.ph_len, t.or_len, t.velum_port, t.f0, t.voicing,
+                t.p_lung, t.out_rms, t.noise_level, t.noise_node as f64,
+                t.gate, t.clock,
+            ]
+            .map(|x| x as f32),
+        );
+
+        for arr in [&t.artic, &t.ph_areas, &t.or_areas, &t.pressure_rms, &t.flow] {
+            d.extend_from_slice(arr);
+        }
+
+        let step = SCOPE_POINTS / TELE_SCOPE;
+        for arr in [&t.glottal_area, &t.glottal_flow] {
+            d.extend((0..TELE_SCOPE).map(|i| arr[i * step]));
+        }
+
+        self.frames += 1;
+        debug_assert_eq!(self.data.len(), self.frames as usize * self.frame_len());
+    }
+
+    fn bytes(&self, body: BodyMix) -> Vec<u8> {
+        let mut b = Vec::with_capacity(48 + 4 * self.data.len());
+        b.extend_from_slice(b"CHTL");
+
+        for x in [
+            TELE_VERSION,
+            FS as u32,
+            TELE_HOP as u32,
+            self.frames,
+            self.frame_len() as u32,
+            N_ARTIC as u32,
+            self.n_ph as u32,
+            self.n_or as u32,
+            TELE_SCOPE as u32,
+        ] {
+            b.extend_from_slice(&x.to_le_bytes());
+        }
+
+        for x in [body.female as f32, body.child as f32] {
+            b.extend_from_slice(&x.to_le_bytes());
+        }
+
+        for x in &self.data {
+            b.extend_from_slice(&x.to_le_bytes());
+        }
+
+        b
+    }
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    chimera::init();
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let dict_path = root.join("public/data/mandarin.txt.gz");
+    let gz = fs::read(dict_path)?;
+    let mut dict_text = String::new();
+    GzDecoder::new(&gz[..]).read_to_string(&mut dict_text)?;
+
+    let mut lexicon = MandarinLexicon::new();
+    lexicon.load(&dict_text);
+
+    let phrases = [
+        ("关关雎鸠", 0.16), ("在河之洲", 0.48),
+        ("窈窕淑女", 0.16), ("君子好逑", 0.78),
+        ("参差荇菜", 0.16), ("左右流之", 0.48),
+        ("窈窕淑女", 0.16), ("寤寐求之", 0.78),
+        ("求之不得", 0.16), ("寤寐思服", 0.48),
+        ("悠哉悠哉", 0.16), ("辗转反侧", 0.78),
+        ("参差荇菜", 0.16), ("左右采之", 0.48),
+        ("窈窕淑女", 0.16), ("琴瑟友之", 0.78),
+        ("参差荇菜", 0.16), ("左右芼之", 0.48),
+        ("窈窕淑女", 0.16), ("钟鼓乐之", 0.78),
+    ];
+    let mut gestures = Vec::new();
+    let mut melody_lyrics = String::new();
+    let mut melody_notes: Vec<(i32, f64)> = Vec::new();
+    let mut t0 = 0.0;
+
+    for (phrase, pause) in phrases {
+        let readings = lexicon.read(phrase);
+
+        for (ch, py) in phrase.chars().zip(readings.iter()) {
+            let spelling = ch.to_string();
+            let syllable = pinyin_syllable(py, &spelling)
+                .ok_or_else(|| format!("Cannot parse {ch} ({py})"))?;
+
+            let tone = py
+                .chars()
+                .last()
+                .and_then(|c| c.to_digit(10))
+                .unwrap_or(5);
+
+            let mut segments = Vec::new();
+            segments.extend(syllable.onset);
+            segments.push(syllable.nucleus);
+            segments.extend(syllable.coda);
+
+            let plan = plan_utterance(
+                &segments,
+                &PlanOptions {
+                    body: BodyMix::MALE,
+                    t0,
+                    f0: Some(BASE_F0),
+                    rate: Some(0.45),
+                    intonation: Some(Intonation::Flat),
+                    accent: Some(0.0),
+                    ..Default::default()
+                },
+            );
+
+            gestures.extend(
+                plan.gestures
+                    .into_iter()
+                    .filter(|g| g.targets.get(ControlKey::F0).is_none()),
+            );
+
+            let vowels: Vec<_> = plan
+                .segments
+                .iter()
+                .filter(|s| s.kind == "vowel")
+                .collect();
+
+            if let (Some(first), Some(last)) = (vowels.first(), vowels.last()) {
+                add_tone(&mut gestures, first.t0, last.t1, tone);
+            }
+
+            let note_duration = plan.end - t0;
+            melody_lyrics.push(ch);
+            melody_notes.push((60, note_duration));
+
+            t0 = plan.end;
+        }
+
+        // Preserve the phrase pause as a rest note in the melody timeline.
+        if pause > 0.0 {
+            melody_notes.push((0, pause));
+        }
+        t0 += pause;
+    }
+
+    let duration = t0 + 0.25;
+    let mut voice = HumanVoice::new(FS, BODY_MALE, 2);
+    voice.set_source(&SourcePatch::f0(BASE_F0));
+    voice.schedule(&gestures);
+
+    let mut audio = vec![0.0f32; (duration * FS) as usize];
+    let mut telemetry = TeleRecorder::new(&mut voice);
+
+    let mut pos = 0usize;
+    while pos < audio.len() {
+        let end = (pos + TELE_HOP).min(audio.len());
+
+        // Keep the same 128-sample render blocks used by the official CLI.
+        for block in audio[pos..end].chunks_mut(128) {
+            voice.render(block);
+        }
+
+        pos = end;
+        if pos % TELE_HOP == 0 {
+            telemetry.snap(&mut voice)?;
+        }
+    }
+
+    let output = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| r"D:\Desktop\chimera_midi\诗经\关雎_test03.wav".to_string());
+
+    let output_path = Path::new(&output);
+    if let Some(parent) = output_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+
+    write_wav(output_path, &audio)?;
+
+    let tele_path = output_path.with_extension("tele");
+    fs::write(&tele_path, telemetry.bytes(BodyMix::MALE))?;
+
+    let melody_path = output_path.with_extension("melody.json");
+    let mut melody_json = format!(
+        "{{\n  \"bpm\": 60,\n  \"t0\": 0,\n  \"lyrics\": \"{}\",\n  \"notes\": [\n",
+        melody_lyrics
+    );
+
+    for (i, (midi, beats)) in melody_notes.iter().enumerate() {
+        let comma = if i + 1 < melody_notes.len() { "," } else { "" };
+        melody_json.push_str(&format!("    [{}, {:.9}]{}\n", midi, beats, comma));
+    }
+    melody_json.push_str("  ]\n}\n");
+    fs::write(&melody_path, melody_json)?;
+
+    println!("Rendered: {}", output_path.display());
+    println!("Melody: {}", melody_path.display());
+    println!("Telemetry: {}", tele_path.display());
+    println!("Telemetry frames: {}", telemetry.frames);
+    println!("Duration: {:.2}s", duration);
+    Ok(())
+}
+

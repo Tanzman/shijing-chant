@@ -1,0 +1,25 @@
+{
+  "schema": "chimera.performance",
+  "version": 1,
+  "id": "my-performance",
+  "title": "My Performance",
+  "timing": {
+    "bpm": 70,
+    "downbeat": 0,
+    "timebase": "seconds"
+  },
+  "audio": {
+    "mix": "audio/mix.wav"
+  },
+  "voices": [
+    {
+      "id": "voice-1",
+      "name": "Lead Voice",
+      "tele": "voices/voice-1/voice.tele",
+      "melody": "voices/voice-1/melody.json",
+      "appearance": "voices/voice-1/appearance.json"
+    }
+  ],
+  "sources": {},
+  "metadata": {}
+}

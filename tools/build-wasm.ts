@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const projectRoot = resolve(import.meta.dir, "..");
 const officialRoot = process.env.CHIMERA_OFFICIAL
   ? resolve(process.env.CHIMERA_OFFICIAL)
-  : resolve(projectRoot, "../chimera-official");
+  : resolve(projectRoot, "../chimera-vocal-synth-main");
 
 const build = Bun.spawnSync(
   ["cargo", "build", "-p", "chimera-wasm", "--release", "--target", "wasm32-unknown-unknown"],

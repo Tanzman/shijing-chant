@@ -15,7 +15,7 @@
     "noEmit": true,
     "types": ["bun"],
     "paths": {
-      "@chimera/*": ["../chimera-official/src/*"]
+      "@chimera/*": ["../chimera-vocal-synth-main/src/*"]
     }
   },
   "include": ["src", "tools", "tests"]

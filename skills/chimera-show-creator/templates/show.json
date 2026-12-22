@@ -1,0 +1,13 @@
+{
+  "title": "Show Title",
+  "audio": "mix.wav",
+  "bpm": 60,
+  "downbeat": 0,
+  "voices": [
+    {
+      "name": "Voice Name",
+      "tele": "voice.tele",
+      "melody": "melody.json"
+    }
+  ]
+}

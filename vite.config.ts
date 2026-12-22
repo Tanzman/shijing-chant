@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 const officialRoot = process.env.CHIMERA_OFFICIAL
   ? resolve(process.env.CHIMERA_OFFICIAL)
-  : resolve(projectRoot, "../chimera-official");
+  : resolve(projectRoot, "../chimera-vocal-synth-main");
 const officialSrc = resolve(officialRoot, "src");
 
 export default defineConfig({

@@ -1,6 +1,6 @@
 # Skills inventory
 
-No Skill document was lost or silently copied during the repository split.
+No Skill document was lost during the repository split.
 
 ## Official baseline
 
@@ -12,15 +12,15 @@ baseline:
 - chimera-midi-to-json
 - chimera-show-creator
 
-## Working custom library
+## Shijing project
 
-../chimera-vocal-synth-main/skills still contains the full working library: the two
-modified Mandarin Skills, the untracked index, and all additional Skills. This mixed
-directory is retained as the backup and rendering workspace.
+The applicable Mandarin, performance, evaluation and general development Skills
+now live under this project's skills directory. The TANZMAN Studio Skills moved to
+../tanzman_studio/skills.
 
-The TANZMAN Studio Skills remain there and are unrelated to Shijing Chant.
+The Rust examples and Mandarin experiments are preserved under tools/mandarin.
+Their source is retained, but they still need to be repackaged as an independent
+renderer before all commands in the copied Skills become runnable from this project.
 
-The render examples, Mandarin experiments and the modified CLI examples that several
-Skills refer to have not yet been migrated into this project. Copying those documents
-here before their commands and paths exist would make the Skill instructions stale.
-Migrate the render toolchain and the applicable Skills together in the next phase.
+The complete pre-split working tree, including every original Skill document, is
+backed up at D:/AI_projects/_originals/chimera-mixed-20261222.
