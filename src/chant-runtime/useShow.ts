@@ -10,6 +10,7 @@ export interface ShowFile {
   title: string;
   book?: string;
   section?: string;
+  original?: string;
   audio: string;
   bpm?: number;
   downbeat?: number;

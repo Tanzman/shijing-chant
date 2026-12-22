@@ -216,6 +216,7 @@ export function ChantShowPage(props: { id: string }) {
       );
       const currentLine = currentLineIndex >= 0 ? transRef.current[currentLineIndex] : null;
       const original = currentLine?.original ?? "";
+      const displayedOriginal = transRef.current.length ? original : loaded?.show.original ?? "";
       const mouth = voice?.words ? wordAt(voice.words, sampledTime) : null;
       const activeOriginal =
         mouth && typeof mouth.key === "number" && currentLine
@@ -223,10 +224,10 @@ export function ChantShowPage(props: { id: string }) {
           : null;
       const headerLines = [
         "{",
-        `  "title": ${JSON.stringify(showId)},`,
+        `  "id": ${JSON.stringify(showId)},`,
         `  "book": ${JSON.stringify(showBook)},`,
         `  "section": ${JSON.stringify(showSection)},`,
-        `  "original": ${JSON.stringify(original)}`,
+        `  "original": ${JSON.stringify(displayedOriginal)}`,
         "}",
       ];
       let originalLineFontSize = HEADER_FONT_SIZE;
@@ -242,7 +243,7 @@ export function ChantShowPage(props: { id: string }) {
         );
         if (index === 4) originalLineFontSize = fontSize;
       });
-      if (activeOriginal) {
+      if (activeOriginal && transRef.current.length) {
         const originalCharacters = Array.from(original);
         const spokenPrefix = originalCharacters.slice(0, activeOriginal.index).join("");
         const originalLinePrefix = '  "original": "';

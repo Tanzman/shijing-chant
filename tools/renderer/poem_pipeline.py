@@ -150,10 +150,13 @@ def main() -> None:
         destination = ROOT / "public/shows" / args.id
         destination.mkdir(parents=True, exist_ok=True)
         show = {
-            "id": args.id,
+            "id": meta["title"],
             "title": meta["title"],
             "book": "诗经",
             "section": poem.parent.name,
+            "original": json.loads(translation.read_text(encoding="utf-8"))["lines"][0][
+                "original"
+            ],
             "audio": "mix.wav",
             "bpm": 60,
             "downbeat": 0,
