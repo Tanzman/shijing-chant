@@ -1,0 +1,90 @@
+{
+  "id": "Guanju",
+  "source": "shijing_poem/国风·周南/001-关雎.md",
+  "rate": 0.45,
+  "tail": 0.25,
+  "prosody": "phrase-v2",
+  "phrases": [
+    {
+      "text": "关关雎鸠",
+      "pause": 0.16
+    },
+    {
+      "text": "在河之洲",
+      "pause": 0.48
+    },
+    {
+      "text": "窈窕淑女",
+      "pause": 0.16
+    },
+    {
+      "text": "君子好逑",
+      "pause": 0.78
+    },
+    {
+      "text": "参差荇菜",
+      "pause": 0.16
+    },
+    {
+      "text": "左右流之",
+      "pause": 0.48
+    },
+    {
+      "text": "窈窕淑女",
+      "pause": 0.16
+    },
+    {
+      "text": "寤寐求之",
+      "pause": 0.78
+    },
+    {
+      "text": "求之不得",
+      "pause": 0.16
+    },
+    {
+      "text": "寤寐思服",
+      "pause": 0.48
+    },
+    {
+      "text": "悠哉悠哉",
+      "pause": 0.16
+    },
+    {
+      "text": "辗转反侧",
+      "pause": 0.78
+    },
+    {
+      "text": "参差荇菜",
+      "pause": 0.16
+    },
+    {
+      "text": "左右采之",
+      "pause": 0.48
+    },
+    {
+      "text": "窈窕淑女",
+      "pause": 0.16
+    },
+    {
+      "text": "琴瑟友之",
+      "pause": 0.78
+    },
+    {
+      "text": "参差荇菜",
+      "pause": 0.16
+    },
+    {
+      "text": "左右芼之",
+      "pause": 0.48
+    },
+    {
+      "text": "窈窕淑女",
+      "pause": 0.16
+    },
+    {
+      "text": "钟鼓乐之",
+      "pause": 0.78
+    }
+  ],
+  "reading_overrides": {}
+}
