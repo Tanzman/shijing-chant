@@ -455,13 +455,6 @@ fn main() -> Result<(), Box<dyn Error>> {
                     ..Default::default()
                 },
             );
-            let release_end = plan
-                .gestures
-                .iter()
-                .filter(|gesture| gesture.label_str() == "exhale")
-                .map(|gesture| gesture.end())
-                .fold(plan.end, f64::max);
-
             let mut plan_gestures: Vec<Gesture> = plan
                 .gestures
                 .into_iter()
@@ -471,22 +464,18 @@ fn main() -> Result<(), Box<dyn Error>> {
                 patch_mandarin_vowel(g);
             }
             if matches!(config.prosody, prosody::Mode::PhraseV2) {
-                if let Some(last_vowel) = plan
-                    .segments
-                    .iter()
-                    .rev()
-                    .find(|segment| segment.kind == "vowel")
-                    .filter(|segment| matches!(segment.ipa.as_str(), "ʅ" | "ɿ"))
-                {
-                    // Keep the vowel's articulatory target through the syllable's closing breath.
-                    // Otherwise the tongue returns to neutral while voicing is still fading and an
-                    // extra schwa-like release is heard, especially after the apical vowel ʅ.
-                    if let Some(gesture) = plan_gestures
+                if let Some(vowel) = plan.segments.iter().find(|segment| {
+                    segment.kind == "vowel" && matches!(segment.ipa.as_str(), "ʅ" | "ɿ")
+                }) {
+                    // In an aspirated affricate the planner's noise gesture overlaps nearly the
+                    // whole apical vowel. Release aspiration just after voice onset so /tʂʰ/ is
+                    // still audible, but most of the syllable is the voiced apical vowel rather
+                    // than a long hiss followed by a tiny schwa-coloured tail.
+                    if let Some(aspiration) = plan_gestures
                         .iter_mut()
-                        .rev()
-                        .find(|gesture| gesture.label_str() == last_vowel.ipa)
+                        .find(|gesture| gesture.label_str() == "aspiration")
                     {
-                        gesture.t1 = gesture.t1.max(release_end);
+                        aspiration.t1 = aspiration.t1.min(vowel.t0 + 0.01);
                     }
                 }
             }

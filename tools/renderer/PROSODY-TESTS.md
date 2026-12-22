@@ -31,11 +31,11 @@ tools/renderer/configs/prosody.
   the configured rate (instead of 0.9), leaving more time for consonant release
   and the vowel. In the current connected set this lengthens 吃 from 0.600 s to
   0.709 s without changing the preceding 好.
-- The apical vowels ʅ and ɿ in 吃/诗/日/资/词/思 keep their tongue-tip,
-  tongue-body and lip targets through the syllable's closing exhale. Releasing
-  those targets at vowel end while breath remains produces an extra short
-  schwa-like tail heard as “chi-e”. Other vowels and the isolated ma tones do
-  not use this hold.
+- For apical vowels ʅ and ɿ after an aspirated affricate (吃/赤/翅 etc.), the
+  planner's aspiration noise currently overlaps almost the whole vowel, leaving
+  only about 80 ms of voicing. Phrase-v2 releases aspiration just after vowel
+  onset so the burst stays audible but most of the syllable is the voiced apical
+  vowel. Other vowels and the isolated ma tones are unchanged.
 
 The lexicon already supplied surface sandhi for 你好 (ni2 hao3), 不对 (bu2 dui4)
 and 一个 (yi2 ge4). Phrase-level readings override these where the lexicon still
