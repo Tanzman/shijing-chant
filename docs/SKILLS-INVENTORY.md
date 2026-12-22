@@ -4,7 +4,7 @@ No Skill document was lost during the repository split.
 
 ## Official baseline
 
-../chimera-official/skills contains the four Skills tracked by the clean CHIMERA
+../chimera-vocal-synth-main/skills contains the four Skills tracked by the clean CHIMERA
 baseline:
 
 - chimera-bass-midi-to-hum
