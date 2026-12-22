@@ -8,7 +8,7 @@
     { "text": "你好", "pause": 0.9 },
     { "text": "好吃", "pause": 0.9 },
     { "text": "不对", "pause": 0.9 },
-    { "text": "一个", "pause": 0.9, "readings": ["yi2", "ge5"] }
+    { "text": "一个", "pause": 0.9, "readings": ["yi2", "ge4"] }
   ],
   "reading_overrides": {}
 }

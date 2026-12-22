@@ -25,10 +25,12 @@ tools/renderer/configs/prosody.
 - Tone 4: high fall.
 - Neutral tone: faster, lower and weaker.
 - F0 spans the vowel and following voiced coda rather than the vowel alone.
+- A phrase-final fourth tone holds its low target 70 ms beyond phonation so the
+  gesture release cannot produce an audible rising tail.
 
 The lexicon already supplied surface sandhi for 你好 (ni2 hao3), 不对 (bu2 dui4)
 and 一个 (yi2 ge4). Phrase-level readings override these where the lexicon still
-uses citation tones: 妈妈 uses ma1 ma5 and 一个 uses yi2 ge5.
+uses citation tones: 妈妈 uses ma1 ma5; 个 remains explicit fourth tone ge4.
 
 ## What to judge
 

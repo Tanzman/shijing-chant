@@ -57,6 +57,12 @@ pub fn rate_factor(tone: u32, is_final: bool) -> f64 {
     }
 }
 
+/// Keep a phrase-final fourth tone at its low endpoint until phonation has finished, so the
+/// gesture's release does not pull F0 back toward the base pitch and sound like a rising tail.
+pub fn release_hold(tone: u32, is_final: bool) -> f64 {
+    if is_final && tone == 4 { 0.07 } else { 0.0 }
+}
+
 pub fn add_tone(
     gestures: &mut Vec<Gesture>,
     start: f64,
@@ -129,5 +135,12 @@ mod tests {
     fn neutral_is_shorter_and_weaker() {
         assert!(rate_factor(5, true) > rate_factor(1, true));
         assert!(strength(5) < strength(1));
+    }
+
+    #[test]
+    fn final_fourth_tone_holds_low_past_phonation() {
+        assert_eq!(release_hold(4, true), 0.07);
+        assert_eq!(release_hold(4, false), 0.0);
+        assert_eq!(release_hold(1, true), 0.0);
     }
 }

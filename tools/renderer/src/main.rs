@@ -487,7 +487,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                         prosody::add_tone(
                             &mut gestures,
                             first_vowel.t0,
-                            voiced_end,
+                            plan.end.max(voiced_end) + prosody::release_hold(tone, is_final),
                             tone,
                             is_final,
                             progress,
