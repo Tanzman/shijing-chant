@@ -3,6 +3,7 @@
   "source": "shijing_poem/国风·周南/002-葛覃.md",
   "rate": 0.45,
   "tail": 0.25,
+  "prosody": "phrase-v2",
   "phrases": [
     { "text": "葛之覃兮", "pause": 0.16 },
     { "text": "施于中谷", "pause": 0.16 },
