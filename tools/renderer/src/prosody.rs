@@ -17,7 +17,11 @@ pub struct ToneSpan {
 }
 
 fn span(from: f64, to: f64, semitones: f64) -> ToneSpan {
-    ToneSpan { from, to, semitones }
+    ToneSpan {
+        from,
+        to,
+        semitones,
+    }
 }
 
 /// Rule-based surface-tone targets for a voiced span, in semitones around the chant base.
@@ -34,9 +38,15 @@ pub fn contour(tone: u32, is_final: bool, progress: f64) -> Vec<ToneSpan> {
         2 => vec![span(0.0, 0.45, -0.9 + drift), span(0.45, 1.0, 1.45 + drift)],
         // Half-third in context; a restrained full third only at phrase end.
         3 if is_final => vec![span(0.0, 0.55, -2.8 + drift), span(0.55, 1.0, -1.1 + drift)],
-        3 => vec![span(0.0, 0.35, -2.35 + drift), span(0.35, 1.0, -2.8 + drift)],
+        3 => vec![
+            span(0.0, 0.35, -2.35 + drift),
+            span(0.35, 1.0, -2.8 + drift),
+        ],
         // High falling.
-        4 => vec![span(0.0, 0.35, 1.75 + drift), span(0.35, 1.0, -1.65 + drift)],
+        4 => vec![
+            span(0.0, 0.35, 1.75 + drift),
+            span(0.35, 1.0, -1.65 + drift),
+        ],
         // Neutral tone is short, low and weaker; duration and strength are handled separately.
         _ => vec![span(0.0, 1.0, -0.75 + drift)],
     }
@@ -109,7 +119,9 @@ mod tests {
         let c = contour(tone, is_final, 0.35);
         (
             c.iter().map(|x| x.semitones).fold(f64::INFINITY, f64::min),
-            c.iter().map(|x| x.semitones).fold(f64::NEG_INFINITY, f64::max),
+            c.iter()
+                .map(|x| x.semitones)
+                .fold(f64::NEG_INFINITY, f64::max),
         )
     }
 
@@ -118,7 +130,10 @@ mod tests {
         let one = contour(1, true, 0.5);
         let two = contour(2, true, 0.5);
         let four = contour(4, true, 0.5);
-        assert!(one.windows(2).all(|w| (w[0].semitones - w[1].semitones).abs() < 0.5));
+        assert!(
+            one.windows(2)
+                .all(|w| (w[0].semitones - w[1].semitones).abs() < 0.5)
+        );
         assert!(two.last().unwrap().semitones - two.first().unwrap().semitones > 1.8);
         assert!(four.first().unwrap().semitones - four.last().unwrap().semitones > 2.5);
     }

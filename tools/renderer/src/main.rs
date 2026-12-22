@@ -1,9 +1,9 @@
-use chimera::anatomy::human::{ArticKey, BodyMix, BODY_MALE, N_ARTIC};
+use chimera::anatomy::human::{ArticKey, BODY_MALE, BodyMix, N_ARTIC};
 use chimera::control::score::{ControlKey, Gesture, Targets};
 use chimera::phonetics::Intonation;
-use chimera::phonetics::mandarin::{pinyin_syllable, MandarinLexicon};
-use chimera::phonetics::planner::{plan_utterance, PlanOptions};
-use chimera::voice::human_voice::{HumanVoice, SourcePatch, VoiceTelemetry, SCOPE_POINTS};
+use chimera::phonetics::mandarin::{MandarinLexicon, pinyin_syllable};
+use chimera::phonetics::planner::{PlanOptions, plan_utterance};
+use chimera::voice::human_voice::{HumanVoice, SCOPE_POINTS, SourcePatch, VoiceTelemetry};
 use flate2::read::GzDecoder;
 use std::error::Error;
 use std::fs::{self, File};
@@ -17,13 +17,7 @@ fn pitch_hz(semitones: f64) -> f64 {
     BASE_F0 * 2.0_f64.powf(semitones / 12.0)
 }
 
-fn add_pitch(
-    gestures: &mut Vec<Gesture>,
-    start: f64,
-    end: f64,
-    semitones: f64,
-    strength: f64,
-) {
+fn add_pitch(gestures: &mut Vec<Gesture>, start: f64, end: f64, semitones: f64, strength: f64) {
     if end - start < 0.025 {
         return;
     }
@@ -74,7 +68,9 @@ fn add_tone(gestures: &mut Vec<Gesture>, start: f64, end: f64, tone: u32) {
 // [CHIMERA-MANDARIN-CUSTOM] Experimental Mandarin vowel patch for Guanju.
 // This file is a project-local example, not upstream CHIMERA code.
 fn patch_mandarin_vowel(g: &mut Gesture) {
-    let Some(label) = g.label.as_ref() else { return };
+    let Some(label) = g.label.as_ref() else {
+        return;
+    };
     let ipa = label.as_str();
 
     match ipa {
@@ -159,7 +155,6 @@ fn write_wav(path: &Path, samples: &[f32]) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-
 const TELE_HOP: usize = 768;
 const TELE_SCOPE: usize = 32;
 const TELE_VERSION: u32 = 1;
@@ -207,9 +202,17 @@ impl TeleRecorder {
 
         d.extend(
             [
-                t.ph_len, t.or_len, t.velum_port, t.f0, t.voicing,
-                t.p_lung, t.out_rms, t.noise_level, t.noise_node as f64,
-                t.gate, t.clock,
+                t.ph_len,
+                t.or_len,
+                t.velum_port,
+                t.f0,
+                t.voicing,
+                t.p_lung,
+                t.out_rms,
+                t.noise_level,
+                t.noise_node as f64,
+                t.gate,
+                t.clock,
             ]
             .map(|x| x as f32),
         );
@@ -257,14 +260,17 @@ impl TeleRecorder {
     }
 }
 
-
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
 mod prosody;
 
-fn default_rate() -> f64 { 0.45 }
-fn default_tail() -> f64 { 0.25 }
+fn default_rate() -> f64 {
+    0.45
+}
+fn default_tail() -> f64 {
+    0.25
+}
 
 #[derive(Deserialize)]
 struct PhraseConfig {
@@ -381,17 +387,29 @@ fn main() -> Result<(), Box<dyn Error>> {
             shown.push(format!("{character}:{reading}[{source}]"));
             readings.push(reading);
         }
-        println!("  {:02} {:>4.2}s  {}  {}", index + 1, phrase.pause, phrase.text, shown.join(" "));
+        println!(
+            "  {:02} {:>4.2}s  {}  {}",
+            index + 1,
+            phrase.pause,
+            phrase.text,
+            shown.join(" ")
+        );
         spoken_characters += characters.len();
         configured_readings.push(readings);
     }
-    println!("Phrases: {}  Spoken characters: {}", config.phrases.len(), spoken_characters);
+    println!(
+        "Phrases: {}  Spoken characters: {}",
+        config.phrases.len(),
+        spoken_characters
+    );
     if args.check_only {
         println!("CHECK OK");
         return Ok(());
     }
 
-    let output = args.output.ok_or("missing --output <wav> outside check mode")?;
+    let output = args
+        .output
+        .ok_or("missing --output <wav> outside check mode")?;
     let output_path = Path::new(&output);
     if output_path.extension().and_then(|x| x.to_str()) != Some("wav") {
         return Err("output filename must end with .wav".into());
@@ -411,11 +429,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let spelling = ch.to_string();
             let syllable = pinyin_syllable(py, &spelling)
                 .ok_or_else(|| format!("Cannot parse {ch} ({py})"))?;
-            let tone = py
-                .chars()
-                .last()
-                .and_then(|c| c.to_digit(10))
-                .unwrap_or(5);
+            let tone = py.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(5);
             let is_final = syllable_index + 1 == syllable_count;
             let effective_rate = match config.prosody {
                 prosody::Mode::Legacy => config.rate,
@@ -441,6 +455,12 @@ fn main() -> Result<(), Box<dyn Error>> {
                     ..Default::default()
                 },
             );
+            let release_end = plan
+                .gestures
+                .iter()
+                .filter(|gesture| gesture.label_str() == "exhale")
+                .map(|gesture| gesture.end())
+                .fold(plan.end, f64::max);
 
             let mut plan_gestures: Vec<Gesture> = plan
                 .gestures
@@ -450,15 +470,32 @@ fn main() -> Result<(), Box<dyn Error>> {
             for g in plan_gestures.iter_mut() {
                 patch_mandarin_vowel(g);
             }
+            if matches!(config.prosody, prosody::Mode::PhraseV2) {
+                if let Some(last_vowel) = plan
+                    .segments
+                    .iter()
+                    .rev()
+                    .find(|segment| segment.kind == "vowel")
+                    .filter(|segment| matches!(segment.ipa.as_str(), "ʅ" | "ɿ"))
+                {
+                    // Keep the vowel's articulatory target through the syllable's closing breath.
+                    // Otherwise the tongue returns to neutral while voicing is still fading and an
+                    // extra schwa-like release is heard, especially after the apical vowel ʅ.
+                    if let Some(gesture) = plan_gestures
+                        .iter_mut()
+                        .rev()
+                        .find(|gesture| gesture.label_str() == last_vowel.ipa)
+                    {
+                        gesture.t1 = gesture.t1.max(release_end);
+                    }
+                }
+            }
             gestures.extend(plan_gestures);
 
             match config.prosody {
                 prosody::Mode::Legacy => {
-                    let vowels: Vec<_> = plan
-                        .segments
-                        .iter()
-                        .filter(|s| s.kind == "vowel")
-                        .collect();
+                    let vowels: Vec<_> =
+                        plan.segments.iter().filter(|s| s.kind == "vowel").collect();
                     if let (Some(first), Some(last)) = (vowels.first(), vowels.last()) {
                         add_tone(&mut gestures, first.t0, last.t1, tone);
                     }
