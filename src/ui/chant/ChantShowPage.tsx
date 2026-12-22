@@ -36,7 +36,7 @@ const RING = 0.85;
 const HEADER_X = 60;
 const HEADER_FONT_SIZE = 50;
 const HEADER_LINE_HEIGHT = 66;
-const HEADER_FIRST_BASELINE = 190;
+const HEADER_FIRST_BASELINE = 124;
 const CODE_TEXT_FONT = "monospace";
 const CODE_QUOTE_FONT = '"Cascadia Mono", monospace';
 
@@ -105,8 +105,11 @@ export function ChantShowPage(props: { id: string }) {
   const modelRef = useModel();
   const showBook = loaded?.show.book ?? "诗经";
   const showSection = loaded?.show.section ?? "";
-  const showTitle = loaded?.show.title ?? props.id;
-  const bookPath = [showBook, ...showSection.split(/[·・\s]+/).filter(Boolean)].join("/");
+  const sectionLine = showSection
+    .split(/[·・]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" . ");
 
   useEffect(() => {
     const base = `${import.meta.env.BASE_URL}shows/${props.id}/`;
@@ -224,8 +227,9 @@ export function ChantShowPage(props: { id: string }) {
           : null;
       const headerLines = [
         "{",
-        `  "title": ${JSON.stringify(showTitle)},`,
-        `  "book": ${JSON.stringify(bookPath)},`,
+        `  "title": ${JSON.stringify(props.id)},`,
+        `  "book": ${JSON.stringify(showBook)},`,
+        `  "section": ${JSON.stringify(sectionLine)},`,
         `  "original": ${JSON.stringify(original)}`,
         "}",
       ];
@@ -240,7 +244,7 @@ export function ChantShowPage(props: { id: string }) {
           HEADER_FONT_SIZE,
           24
         );
-        if (index === 3) originalLineFontSize = fontSize;
+        if (index === 4) originalLineFontSize = fontSize;
       });
       if (activeOriginal) {
         const originalCharacters = Array.from(original);
@@ -251,7 +255,7 @@ export function ChantShowPage(props: { id: string }) {
         ctx.fillText(
           activeOriginal.character,
           HEADER_X + measureCodeText(ctx, originalLinePrefix + spokenPrefix, originalLineFontSize),
-          HEADER_FIRST_BASELINE + 3 * HEADER_LINE_HEIGHT
+          HEADER_FIRST_BASELINE + 4 * HEADER_LINE_HEIGHT
         );
       }
 
@@ -364,7 +368,7 @@ export function ChantShowPage(props: { id: string }) {
       analyserSource?.disconnect();
       analyser?.disconnect();
     };
-  }, [bookPath, loaded, modelRef, showTitle, transport, view]);
+  }, [loaded, modelRef, props.id, sectionLine, showBook, transport, view]);
 
   function startRecording() {
     const canvas = canvasRef.current;
